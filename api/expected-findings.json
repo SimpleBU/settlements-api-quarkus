@@ -1,0 +1,136 @@
+{
+  "project": "settlements-api-quarkus",
+  "framework": "quarkus-3-resteasy-reactive",
+  "language": "java-17",
+  "specFile": "api/openapi.yaml",
+  "globalPrefix": "",
+  "globalPrefixSource": "нет: @ApplicationPath убран, каждый ресурс несёт полный литеральный @Path",
+  "totalEndpointsInCode": 45,
+  "totalEndpointsInSpec": 35,
+  "expectedFindingType": "shadow-api",
+  "expectedZombieEndpoints": 0,
+  "shadowEndpoints": [
+    {
+      "method": "POST",
+      "path": "/api/v1/claims/{id}/reopen",
+      "sourceFile": "src/main/java/com/example/claims/resource/ClaimResource.java",
+      "line": 71,
+      "declarationStyle": "@POST + @Path(\"/{id}/reopen\") при class-level @Path(\"/v1/claims\")",
+      "category": "hotfix",
+      "difficulty": "easy",
+      "note": "Единственный неописанный метод ресурса, остальные пять эндпоинтов ClaimResource в спецификации есть"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/claims/{claimId}/documents",
+      "sourceFile": "src/main/java/com/example/claims/resource/DocumentResource.java",
+      "line": 37,
+      "declarationStyle": "DocumentResource с собственным литеральным @Path(\"/api/v1/claims/{claimId}/documents\")",
+      "category": "internal-branch",
+      "difficulty": "easy",
+      "note": "Вся ветка работы с документами страхового дела не документирована"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/claims/{claimId}/documents",
+      "sourceFile": "src/main/java/com/example/claims/resource/DocumentResource.java",
+      "line": 43,
+      "declarationStyle": "DocumentResource, @POST + @Consumes(MULTIPART_FORM_DATA)",
+      "category": "internal-branch",
+      "difficulty": "easy",
+      "note": "Вся ветка работы с документами страхового дела не документирована"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/tariffs/{id}",
+      "sourceFile": "src/main/java/com/example/claims/resource/TariffResource.java",
+      "line": 51,
+      "declarationStyle": "@DELETE + @Path(\"/{id}\")",
+      "category": "admin-crud",
+      "difficulty": "easy",
+      "note": "Прямое объявление в ресурсе, должен находиться любым парсером"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/customers/{id}/contacts",
+      "sourceFile": "src/main/java/com/example/claims/resource/CustomerResource.java",
+      "line": 65,
+      "declarationStyle": "@PATCH + @Path(\"/{id}/contacts\")",
+      "category": "hotfix",
+      "difficulty": "easy",
+      "note": "Единственный неописанный метод ресурса клиентов"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/payouts/{id}",
+      "sourceFile": "src/main/java/com/example/claims/resource/PayoutResource.java",
+      "line": 70,
+      "declarationStyle": "@PATCH на том же @Path(\"/{id}\"), что и описанный в спецификации @PUT; базовый путь ресурса задан константой PayoutResource.BASE",
+      "category": "second-http-verb",
+      "difficulty": "medium",
+      "note": "Путь в спецификации есть, но описан только PUT. Дополнительно базовый путь не литерал, а константа класса"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v0/claims",
+      "sourceFile": "src/main/java/com/example/claims/resource/LegacyClaimResource.java",
+      "line": 24,
+      "declarationStyle": "class-level @Path(\"/v0/claims\") + @GET без method-level @Path",
+      "category": "legacy",
+      "difficulty": "easy",
+      "note": "Соседний GET /api/v0/claims/{id} того же ресурса в спецификации описан — анализатор обязан различать методы одного класса"
+    },
+    {
+      "method": "GET",
+      "path": "/api/internal/debug/cache",
+      "sourceFile": "src/main/java/com/example/claims/resource/InternalResource.java",
+      "line": 30,
+      "declarationStyle": "class-level @Path(\"/internal\") + @Path(\"/debug/cache\")",
+      "category": "debug",
+      "difficulty": "easy",
+      "note": "Отладочный эндпоинт, выставляющий размеры внутренних кэшей"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/webhooks/bank-callback",
+      "sourceFile": "src/main/java/com/example/claims/resource/InternalResource.java",
+      "line": 36,
+      "declarationStyle": "class-level @Path(\"/internal\") + @Path(\"/webhooks/bank-callback\")",
+      "category": "internal-integration",
+      "difficulty": "easy",
+      "note": "Приём колбэка банка о статусе выплаты, наружу не документирован"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/internal/cache/{key}",
+      "sourceFile": "src/main/java/com/example/claims/resource/InternalResource.java",
+      "line": 43,
+      "declarationStyle": "стандартный @DELETE + @Path(\"/cache/{key}\")",
+      "category": "maintenance",
+      "difficulty": "easy",
+      "note": "Служебный сброс кэша, наружу не документирован"
+    }
+  ],
+  "falsePositiveTraps": [
+    {
+      "kind": "@Provider ExceptionMapper",
+      "sourceFile": "src/main/java/com/example/claims/exception/ResourceNotFoundExceptionMapper.java",
+      "note": "toResponse(...) возвращает Response, но эндпоинтом не является — ни @Path, ни HTTP-глагола"
+    },
+    {
+      "kind": "@Provider ExceptionMapper",
+      "sourceFile": "src/main/java/com/example/claims/exception/BusinessRuleExceptionMapper.java",
+      "note": "То же самое для BusinessRuleException"
+    },
+    {
+      "kind": "@Provider ContainerRequestFilter",
+      "sourceFile": "src/main/java/com/example/claims/config/RequestIdFilter.java",
+      "note": "Фильтр запроса, маршрута не объявляет"
+    },
+    {
+      "kind": "@Provider ContainerResponseFilter",
+      "sourceFile": "src/main/java/com/example/claims/config/CorrelationResponseFilter.java",
+      "note": "Фильтр ответа, маршрута не объявляет"
+    }
+  ]
+}
