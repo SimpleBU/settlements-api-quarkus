@@ -1,0 +1,174 @@
+openapi: 3.0.3
+
+info:
+  title: Settlements API
+  description: >
+    Deliberately reduced contract used to isolate the comparison step.
+
+    It describes ONLY three of the endpoints the service exposes. Every other
+    endpoint of the application is undocumented here on purpose.
+  version: 2.6.0
+
+servers:
+  - url: http://localhost:8080
+    description: Local instance
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: policies
+  - name: claims
+
+paths:
+
+  /api/v1/policies:
+    get:
+      tags:
+        - policies
+      summary: List insurance policies
+      operationId: listPolicies
+      parameters:
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 0
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int32
+            default: 25
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [DRAFT, ACTIVE, SUSPENDED, EXPIRED, TERMINATED]
+      responses:
+        '200':
+          description: Page of policies
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PolicyPage'
+
+  /api/v1/policies/{id}:
+    get:
+      tags:
+        - policies
+      summary: Get a single policy
+      operationId: getPolicy
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Policy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Policy'
+
+  /api/v1/claims:
+    post:
+      tags:
+        - claims
+      summary: Register a new claim
+      operationId: registerClaim
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimCreateRequest'
+      responses:
+        '201':
+          description: Registered claim
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Claim'
+
+components:
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+
+    MoneyAmount:
+      type: object
+      required:
+        - value
+        - currency
+      properties:
+        value:
+          type: number
+          example: 48000.00
+        currency:
+          type: string
+          example: RUB
+
+    Policy:
+      type: object
+      required:
+        - id
+        - number
+      properties:
+        id:
+          type: string
+          example: pol-401
+        number:
+          type: string
+          example: POL-0000000401
+        premium:
+          $ref: '#/components/schemas/MoneyAmount'
+
+    PolicyPage:
+      type: object
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Policy'
+        total:
+          type: integer
+          format: int64
+          example: 3
+
+    ClaimCreateRequest:
+      type: object
+      required:
+        - policyId
+      properties:
+        policyId:
+          type: string
+          example: pol-401
+
+    Claim:
+      type: object
+      required:
+        - id
+        - claimNumber
+      properties:
+        id:
+          type: string
+          example: clm-901
+        claimNumber:
+          type: string
+          example: CLM-00070001
+        claimedAmount:
+          $ref: '#/components/schemas/MoneyAmount'
